@@ -43,7 +43,7 @@ CARREFOURS = {
 VIRAGES = {"droite_s": 4, "gauche_s": 7}
 # Points de risque d'une manoeuvre, pénalisés dans la récompense (l'agent arbitre temps / sécurité)
 SECURITE = {
-    "poids_min": 0.5,          # 1 point de risque coûte l'équivalent de 0,5 min
+    "poids_min": 1.5,          # 1 point de risque coûte l'équivalent de 1,5 min
     "droite": 1,               # tourner à droite
     "gauche_feu": 1,           # tourner à gauche à un feu (mouvement protégé par le cycle)
     "gauche_sans_feu": 3,      # tourner à gauche sans feu : on coupe le flux d'en face

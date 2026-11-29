@@ -34,7 +34,7 @@ Tous les hyperparamètres et graines sont dans `config.py`.
 
 - **Dynamique du véhicule** : il avance minute par minute sur le tronçon, à la vitesse imposée par la congestion du moment. Le temps réellement subi dépend donc du trafic *futur*, et c'est là que la prédiction sert.
 - **État (normalisé min-max)** : position, destination, heure (sin/cos), puis pour chacune des 4 routes sortantes : validité, destination atteinte, déjà visité, temps actuel, temps restant en vitesse libre, temps restant estimé sur le trafic actuel. **Avec ANN**, on ajoute le temps prédit à t+5 et le temps restant estimé sur les prédictions. La seule différence entre « DQN sans ANN » et « DQN avec ANN » est cette information.
-- **Récompense** : −minutes passées (virages compris), −0,5 par point de risque, +20 à l'arrivée, −5 si un carrefour
+- **Récompense** : −minutes passées (virages compris), −1,5 par point de risque, +20 à l'arrivée, −5 si un carrefour
   est revisité (multipliée par 0,1 pour l'apprentissage).
 - **Incidents** : la capacité baisse sur 8 min (le bouchon se forme) ; 120 par jour, dont 60 % en pointe.
 - **Propagation vers l'amont** : la perte de capacité d'un tronçon bloqué remonte aux tronçons qui s'y déversent
@@ -72,7 +72,7 @@ Pour tourner, le véhicule ralentit, et chaque manoeuvre a un niveau de risque (
 | En plus : repartir d'un stop | — | +1 (on coupe la route prioritaire) |
 | En plus : tronçon avec un incident en cours | — | +2 |
 
-Chaque point de risque coûte l'équivalent de **0,5 min** dans la récompense : l'agent arbitre entre gagner du
+Chaque point de risque coûte l'équivalent de **1,5 min** dans la récompense : l'agent arbitre entre gagner du
 temps et éviter les manoeuvres dangereuses. Les Dijkstra et l'oracle comptent le ralentissement des virages,
 mais pas le risque (ils minimisent seulement le temps).
 
@@ -121,15 +121,16 @@ Seules les solutions **ANN + RL** sont retenues ; les Dijkstra et l'oracle serve
 |---|---|---|---|---|---|
 | Dijkstra distance | référence | 25,08 | 27,87 | 5,93 | 1,18 |
 | Dijkstra trafic actuel | référence | 20,00 | 21,97 | 4,46 | 1,19 |
-| DQN avec ANN | **ANN + RL** | 19,23 | 21,06 | 4,07 | 1,07 |
-| D3QN avec ANN | **ANN + RL** | 19,58 | 21,47 | **3,98** | **1,03** |
+| DQN avec ANN | **ANN + RL** | 19,78 | 21,67 | **3,50** | **0,91** |
+| D3QN avec ANN | **ANN + RL** | 19,70 | 21,57 | 3,54 | 0,94 |
+| **D3QN résiduel avec ANN** | **ANN + RL** | **19,19** | **21,03** | 3,86 | 1,00 |
 | GPS sur trafic actuel | référence | 18,64 | 20,45 | 4,33 | 1,20 |
-| **D3QN résiduel avec ANN** | **ANN + RL** | **18,72** | **20,50** | 4,14 | 1,12 |
 | GPS sur prédictions ANN | référence | 18,52 | 20,30 | 4,25 | 1,20 |
 | Oracle | plafond (temps seul) | 17,70 | 19,33 | 4,12 | 1,15 |
 
-Tous arrivent à destination dans 100 % des cas. Écart entre graines pour le D3QN résiduel avec ANN : 18,70 à 18,76 min.
-Les références (GPS, oracle) minimisent le temps, virages compris, mais ignorent le risque.
+Poids du risque : 1,5 min par point. Tous arrivent à destination dans 100 % des cas. Écart entre graines pour le
+D3QN résiduel avec ANN : 19,12 à 19,24 min. Les références (GPS, oracle) minimisent le temps, virages compris,
+mais ignorent le risque.
 
 ANN (test) : MAE 0,107 contre 0,136 pour le modèle naïf, R² 0,936 contre 0,905.
 
@@ -137,27 +138,36 @@ Tests appariés (Wilcoxon) :
 
 | Comparaison (D3QN résiduel avec ANN contre…) | Temps | p (temps) | Risque | p (risque) |
 |---|---|---|---|---|
-| Dijkstra trafic actuel (chemin figé) | −6,4 % | 3·10⁻⁵ | 4,46 → 4,14 (−7 %) | 0,016 |
-| DQN avec ANN | −2,6 % | 5·10⁻¹³ | 4,07 → 4,14 | 0,99 |
-| D3QN avec ANN | −4,4 % | 2·10⁻²¹ | 3,98 → 4,14 | 0,39 |
-| GPS sur trafic actuel | +0,4 % | 4·10⁻⁵ | 4,33 → 4,14 (−4 %) | 0,09 |
-| GPS sur prédictions ANN | +1,1 % | 3·10⁻⁹ | 4,25 → 4,14 (−3 %) | 0,36 |
+| GPS sur trafic actuel | +3,0 % | 8·10⁻¹⁶ | 4,33 → 3,86 (−11 %) | 3·10⁻⁴ |
+| GPS sur prédictions ANN | +3,7 % | 2·10⁻²⁰ | 4,25 → 3,86 (−9 %) | 1·10⁻³ |
+| Dijkstra trafic actuel (chemin figé) | −4,0 % | 0,72 | 4,46 → 3,86 (−13 %) | 1·10⁻⁵ |
+| DQN avec ANN | −3,0 % | 1·10⁻⁴ | 3,50 → 3,86 (+10 %) | 5·10⁻⁶ |
+| D3QN avec ANN | −2,6 % | 1·10⁻⁴ | 3,54 → 3,86 (+9 %) | 2·10⁻⁵ |
+
+Effet du poids du risque (D3QN résiduel avec ANN) :
+
+| Poids par point de risque | Temps moyen | Risque / trajet | Virages à gauche |
+|---|---|---|---|
+| 0,5 min | 18,72 min | 4,14 | 1,12 |
+| 1,5 min | 19,19 min (+2,5 %) | 3,86 (−7 %) | 1,00 |
 
 Conclusions :
 
-1. Le **D3QN résiduel avec ANN** reste le plus rapide des trois agents ANN + RL : 2,6 % de moins que le DQN et
-   4,4 % de moins que le D3QN.
-2. **Sécurité** : les trois agents prennent moins de risques que les GPS, qui ne cherchent que le temps.
-   Le D3QN avec ANN est le plus prudent (3,98 points, 1,03 virage à gauche par trajet), mais aussi le plus lent.
-   Le D3QN résiduel se place entre les deux : −4 % de risque par rapport au GPS sur trafic actuel, pour +0,4 % de temps.
-   Seul l'écart avec Dijkstra à chemin figé est significatif (p = 0,016).
-3. Avec un poids de 0,5 min par point de risque, l'arbitrage reste modeste : les trajets les plus rapides sont déjà
-   assez sûrs. Augmenter `SECURITE["poids_min"]` dans `config.py` rendrait les agents plus prudents, au prix de
-   trajets plus longs.
+1. **Compromis temps / sécurité** : avec un poids de 1,5 min par point, les trois agents ANN + RL prennent nettement
+   moins de risques que les GPS, de façon très significative : −11 % pour le D3QN résiduel, −19 % pour le DQN.
+   En échange, ils roulent 3 à 6 % plus longtemps.
+2. Le **D3QN résiduel avec ANN** est le meilleur équilibre : le plus rapide des trois agents (−3 % face au DQN), avec
+   11 % de risque en moins que le GPS sur trafic actuel. Le **DQN avec ANN** est le plus prudent (3,50 points,
+   0,91 virage à gauche par trajet), mais le plus lent.
+3. Sur le coût total que les agents optimisent (temps + 1,5 min × risque), les trois agents et les GPS sont très
+   proches : 24,98 pour le D3QN résiduel, 24,89 pour le GPS sur prédictions ANN, 25,14 pour le GPS sur trafic actuel.
+   Les agents choisissent des trajets plus sûrs, mais ne font pas mieux sur ce coût combiné qu'un GPS qui ignore le risque.
 4. L'ANN prédit mieux que le modèle naïf (R² 0,936 contre 0,905). Le GPS recalculé sur ses prédictions est 0,7 %
    plus rapide que sur le trafic actuel (p = 0,04).
+5. Le poids se règle dans `config.py` (`SECURITE["poids_min"]`) : plus il est élevé, plus les agents sont prudents
+   et plus les trajets sont longs.
 
-Versions précédentes archivées dans `resultats/` : `v3_sans_carrefours`, `v4_tous_sens_uniques`, `v5_sans_virages`.
+Versions précédentes archivées dans `resultats/` : `v3_sans_carrefours`, `v4_tous_sens_uniques`, `v5_sans_virages`, `v6_poids_risque_0.5`.
 
 ## Application carte
 
