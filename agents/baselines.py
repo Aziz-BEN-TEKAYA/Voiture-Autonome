@@ -75,14 +75,19 @@ class DijkstraRecalcul(Politique):
         return int(np.nanargmax(sc))
 
     def scores(self, env, etat):
-        return _DijkstraFixe._scores_cout(env, self.poids(env))
+        """Comme un GPS : temps du tronçon + temps restant + ralentissement du virage immédiat."""
+        sc = _DijkstraFixe._scores_cout(env, self.poids(env))
+        for a in np.flatnonzero(env.masque()):
+            sc[a] -= env.manoeuvre(a)[1]
+        return sc
 
 
 class OracleDependantDuTemps(Politique):
     """Plafond théorique : Dijkstra dépendant du temps sur le trafic futur réel.
 
     Chaque tronçon est coûté au temps qu'il aura quand le véhicule l'atteindra (connaissance parfaite
-    du futur, impossible en pratique). Sert uniquement à mesurer la marge de gain possible.
+    du futur, impossible en pratique), virages compris. Sert uniquement à mesurer la marge de gain possible.
+    Les états sont des tronçons (et non des carrefours) pour compter exactement les virages et le demi-tour.
     """
     nom = "Oracle (futur connu)"
 
@@ -91,25 +96,29 @@ class OracleDependantDuTemps(Politique):
         R, j = env.reseau, env.j
         autorise = env.masque()
         t0 = env.minute
-        arrivee = {env.noeud: t0}
-        premier = {env.noeud: None}
-        tas = [(t0, env.noeud)]
-        while tas:
-            t, u = heapq.heappop(tas)
-            if t > arrivee.get(u, np.inf) or u == env.destination:
-                if u == env.destination:
-                    break
-                continue
-            for a, e in enumerate(R.sortants[u]):
-                if e is None or (u == env.noeud and not autorise[a]):
-                    continue
+        arrivee, premier, tas = {}, {}, []
+        for a, e in enumerate(R.sortants[env.noeud]):
+            if e is not None and autorise[a]:
+                t = t0 + R.manoeuvre(env.entrant, e)[1]
                 t2 = t + _temps_parcours(R, j, e, t)
-                v = int(R.v[e])
-                if t2 < arrivee.get(v, np.inf):
-                    arrivee[v] = t2
-                    premier[v] = a if u == env.noeud else premier[u]
-                    heapq.heappush(tas, (t2, v))
-        return premier[env.destination]
+                arrivee[e], premier[e] = t2, a
+                heapq.heappush(tas, (t2, e))
+        while tas:
+            t, e = heapq.heappop(tas)
+            if t > arrivee[e]:
+                continue
+            u = int(R.v[e])
+            if u == env.destination:
+                return premier[e]
+            for f in R.sortants[u]:
+                if f is None or (config.RESEAU.get("demi_tour_interdit") and R.v[f] == R.u[e]):
+                    continue
+                tf = t + R.manoeuvre(e, f)[1]
+                t2 = tf + _temps_parcours(R, j, f, tf)
+                if t2 < arrivee.get(f, np.inf):
+                    arrivee[f], premier[f] = t2, premier[e]
+                    heapq.heappush(tas, (t2, f))
+        return int(np.flatnonzero(autorise)[0])
 
 
 def _temps_parcours(R, j, e, t):

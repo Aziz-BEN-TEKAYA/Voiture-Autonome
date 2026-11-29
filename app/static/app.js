@@ -296,13 +296,14 @@ function afficherCartesResultats() {
   const tries = [...S.resultats].sort((a, b) => (b.arrive - a.arrive) || a.temps - b.temps);
   $("#resultats-itineraire").innerHTML = tries.map((r) => {
     const d = r.temps - ref.temps;
-    const delta = r.id === ref.id ? "référence" : `${d <= 0 ? "−" : "+"}${Math.abs(d).toFixed(1)} min vs ${ref.nom}`;
+    const delta = r.id === ref.id ? "référence" : `${d <= 0 ? "−" : "+"}${Math.abs(d).toFixed(1)} min vs ${ref.methode}`;
     const cls = r.id === ref.id ? "" : d < -0.05 ? "mieux" : d > 0.05 ? "pire" : "";
     return `<div class="carte-res ${r.id === S.choisie ? "choisie" : ""}" data-id="${r.id}" style="border-left-color:${r.couleur}">
       <div class="haut"><span class="temps">${r.temps.toFixed(1)} min</span><span class="delta ${cls}">${delta}</span>
         ${!r.arrive ? '<span class="badge-ko">non arrivé</span>' : Math.abs(r.temps - min) < 1e-6 ? '<span class="badge-best">le plus rapide</span>' : ""}</div>
       <div class="nom">${r.methode}</div>
       <div class="meta">${(r.distance / 1000).toFixed(2)} km · ${r.etapes} tronçons · arrivée ${hhmm(r.arrivee_minute)}</div>
+      <div class="meta">Sécurité : ${r.risque} point${r.risque > 1 ? "s" : ""} de risque · ${r.gauches} à gauche · ${r.droites} à droite</div>
     </div>`;
   }).join("");
   $$(".carte-res").forEach((el) => el.onclick = () => { S.choisie = el.dataset.id; S.decIdx = -3; afficherCartesResultats(); dessinerRoutes(); remplirSelectDecisions(); afficherDecisions(); dessinerVehicules(); });
@@ -348,7 +349,8 @@ function etatVehicule(r, m) {
   const p = pa + (p2 - pa) * ((m - m1) / Math.max(m2 - m1, 1e-6));
   const [[a1, o1], [a2, o2]] = R.troncons[e2].coords;
   const arret = e1 === e2 && p1 >= 0.9999 && p2 >= 0.9999;   // attente au feu ou au stop
-  return { pos: [a1 + (a2 - a1) * p, o1 + (o2 - o1) * p], e: e2, k: r._idx ? r._idx[hi] : 0, p, arret };
+  const virage = e1 === e2 && p1 <= 1e-4 && p2 <= 1e-4 && m2 > m1;   // ralentit pour tourner
+  return { pos: [a1 + (a2 - a1) * p, o1 + (o2 - o1) * p], e: e2, k: r._idx ? r._idx[hi] : 0, p, arret, virage };
 }
 
 function cap(e) {  // cap en degrés (0 = nord, sens horaire)
@@ -412,8 +414,10 @@ function majSuivi(r, st, arrive) {
   const vitesse = d ? (t.longueur / 1000) / (d.temps / 60) : t.vitesse_libre;
   const ecoule = Math.min(S.minute - S.depart, r.temps);
   $("#suivi-nom").innerHTML = `<span class="puce" style="background:${r.couleur}"></span>${r.methode}`;
-  const arret = st.arret && !arrive
-    ? (t.arrivee === "feu" ? `<span class="arret rouge">● Arrêté au feu rouge</span>` : `<span class="arret">■ Stop : attend un créneau</span>`) : "";
+  const decEnCours = r.decisions.filter((dec) => dec.minute <= S.minute + 1e-6).pop();
+  const arret = arrive ? "" : st.arret
+    ? (t.arrivee === "feu" ? `<span class="arret rouge">● Arrêté au feu rouge</span>` : `<span class="arret">■ Stop : attend un créneau</span>`)
+    : st.virage && decEnCours ? `<span class="arret">${decEnCours.manoeuvre === "à gauche" ? "↰" : "↱"} Ralentit pour tourner ${decEnCours.manoeuvre}</span>` : "";
   $("#suivi-etat").innerHTML = arrive
     ? `<b>Arrivé</b> au carrefour ${R.noeuds[r.chemin[r.chemin.length - 1]].nom} en <b>${r.temps.toFixed(1)} min</b>`
     : `${R.noeuds[t.u].nom} → ${R.noeuds[t.v].nom} · ${arret || `<b>${Math.round(vitesse)} km/h</b>`} · ${ecoule.toFixed(1)} min écoulées`;
@@ -431,7 +435,7 @@ function majSuivi(r, st, arrive) {
   dessinerOptions(dec);
   const ops = [...dec.options].sort((a, b) => (b.action === dec.choix) - (a.action === dec.choix));
   $("#suivi-decision").innerHTML = `<div class="sd-titre">Carrefour ${dec.nom_carrefour} · décision ${i + 1}/${r.decisions.length}</div>
-    ${ops.map((o) => `<div class="sd-op ${o.action === dec.choix ? "choisi" : ""}">${o.action === dec.choix ? "✓" : "·"} ${o.direction} → ${o.nom_vers}
+    ${ops.map((o) => `<div class="sd-op ${o.action === dec.choix ? "choisi" : ""}">${o.action === dec.choix ? "✓" : "·"} ${o.direction} → ${o.nom_vers} <small>${o.manoeuvre ?? ""}${o.risque ? ` · risque ${o.risque}` : ""}</small>
       <span>actuel ${fmtMin(o.temps_actuel)} · prédit ${fmtMin(o.temps_predit)}${o.score === null ? "" : ` · Q ${o.score.toFixed(2)}`}</span></div>`).join("")}
     <div class="sd-expl">${explication(r, dec)}</div>`;
   const etape = $(`.etape[data-i="${i}"]`);
@@ -562,8 +566,8 @@ async function chargerResultats() {
   const r = await api("/api/resultats");
   let h = "";
   if (r.resume) {
-    h += `<h3>Comparaison sur ${"400"} trajets de test</h3><table class="tab"><tr><th>Méthode</th><th>Temps moy.</th><th>σ</th><th>Pointe</th><th>Arrivée</th></tr>`;
-    h += r.resume.map((x) => `<tr class="${x.methode === "D3QN résiduel avec ANN" ? "nous" : ""}"><td>${x.methode}</td><td>${x.temps_moyen.toFixed(2)}</td><td>${x.ecart_type.toFixed(2)}</td><td>${x.temps_pointe.toFixed(2)}</td><td>${(x.taux_arrivee * 100).toFixed(1)} %</td></tr>`).join("");
+    h += `<h3>Comparaison sur ${"400"} trajets de test</h3><table class="tab"><tr><th>Méthode</th><th>Temps moy.</th><th>σ</th><th>Pointe</th><th>Risque</th><th>Arrivée</th></tr>`;
+    h += r.resume.map((x) => `<tr class="${x.methode === "D3QN résiduel avec ANN" ? "nous" : ""}"><td>${x.methode}</td><td>${x.temps_moyen.toFixed(2)}</td><td>${x.ecart_type.toFixed(2)}</td><td>${x.temps_pointe.toFixed(2)}</td><td>${x.risque_moyen == null ? "–" : x.risque_moyen.toFixed(2)}</td><td>${(x.taux_arrivee * 100).toFixed(1)} %</td></tr>`).join("");
     h += "</table>";
   } else {
     h += '<p class="vide">Lancez <code>python -m experiences.comparer</code> pour obtenir le tableau comparatif.</p>';

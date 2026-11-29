@@ -181,6 +181,26 @@ class Reseau:
             return float(delai[min(int(minute), delai.shape[0] - 1), e])
         return 0.0
 
+    def manoeuvre(self, e_in, e_out, pv=config.VIRAGES, ps=config.SECURITE):
+        """Manoeuvre pour passer du tronçon e_in au tronçon e_out : (type, ralentissement en minutes,
+        points de risque hors incident). e_in = None au départ (pas de virage)."""
+        if e_in is None:
+            return "départ", 0.0, 0
+        d = (self.troncons[e_out]["direction"] - self.troncons[e_in]["direction"]) % 4
+        ctrl = self.controle[self.v[e_in]]["type"]
+        if d == 0:
+            typ, s, r = "tout droit", 0, 0
+        elif d == 1:
+            typ, s, r = "à droite", pv["droite_s"], ps["droite"]
+        else:
+            typ, s = "à gauche", pv["gauche_s"]
+            r = ps["gauche_feu"] if ctrl == "feu" else ps["gauche_sans_feu"]
+        if ctrl == "aucun":          # coin de la grille : simple virage, pas de trafic à couper
+            r = 0
+        if self.type_arrivee[e_in] == 2:
+            r += ps["sortie_stop"]
+        return typ, s / 60, r
+
     def ratio_aval_max(self, temps):
         """Pour chaque minute et tronçon : congestion maximale (temps / temps libre) des tronçons aval."""
         ratio = temps / self.t_libre[None, :]

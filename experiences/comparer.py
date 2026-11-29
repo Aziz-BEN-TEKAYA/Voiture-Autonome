@@ -45,6 +45,7 @@ def evaluer(env, politique, specs, graine=None):
         r = executer_episode(env, politique, o, d, h, j)
         lignes.append({"scenario": k, "methode": politique.nom, "graine": graine, "origine": o, "destination": d,
                        "heure": h, "jour": j, "arrive": r["arrive"], "temps": r["temps"], "etapes": r["etapes"],
+                       "risque": r["risque"], "gauches": r["gauches"], "droites": r["droites"],
                        "temps_penalise": r["temps"] + (0 if r["arrive"] else PENALITE_NON_ARRIVEE)})
     return lignes
 
@@ -75,7 +76,9 @@ def main():
         return pd.Series({"temps_moyen": arr.temps.mean(), "ecart_type": arr.temps.std(),
                           "temps_pointe": arr[arr.pointe].temps.mean(),
                           "temps_penalise": d.temps_penalise.mean(),
-                          "taux_arrivee": d.arrive.mean(), "etapes": d.etapes.mean()})
+                          "taux_arrivee": d.arrive.mean(), "etapes": d.etapes.mean(),
+                          "risque_moyen": d.risque.mean(), "virages_gauche": d.gauches.mean(),
+                          "virages_droite": d.droites.mean()})
     res = df.groupby("methode").apply(resume, include_groups=False).reindex([m for m in ORDRE if m in df.methode.unique()])
     res.to_csv(config.DOSSIER_RESULTATS / "comparaison_resume.csv")
     with open(config.DOSSIER_RESULTATS / "comparaison_resume.md", "w", encoding="utf-8") as f:
@@ -84,6 +87,7 @@ def main():
 
     # Tests appariés (moyenne des graines par scénario) : chaque agent ANN + RL face aux références
     piv = df.pivot_table(index="scenario", columns="methode", values="temps_penalise", aggfunc="mean")
+    pivr = df.pivot_table(index="scenario", columns="methode", values="risque", aggfunc="mean")
     tests = {}
     for a, b in [("Dijkstra recalcul (trafic actuel)", "D3QN résiduel avec ANN"),
                  ("Dijkstra recalcul (trafic actuel)", "DQN avec ANN"),
@@ -99,7 +103,10 @@ def main():
         tests[f"{a} vs {b}"] = {"gain_moyen_min": float(diff.mean()), "gain_relatif": float(diff.mean() / x.mean()),
                                 "p_wilcoxon": None if w is None else float(w.pvalue), "p_student_apparie": float(t.pvalue),
                                 "part_scenarios_ameliores": float((diff > 1e-6).mean()),
-                                "part_scenarios_degrades": float((diff < -1e-6).mean())}
+                                "part_scenarios_degrades": float((diff < -1e-6).mean()),
+                                "risque_a": float(pivr[a].mean()), "risque_b": float(pivr[b].mean()),
+                                "p_wilcoxon_risque": float(stats.wilcoxon(pivr[a], pivr[b]).pvalue)
+                                if np.any(pivr[a].values != pivr[b].values) else None}
     # Écart par graine (variabilité de l'entraînement)
     par_graine = df[df.graine.notna()].groupby(["methode", "graine"]).temps_penalise.mean().unstack().round(3)
     tests["par_graine"] = par_graine.to_dict()

@@ -61,18 +61,38 @@ trafic du moment, puis attend au feu ou au stop. On recommence jusqu'à la desti
 | Aucun (4) | Coins | Simple virage |
 
 L'ANN et les agents voient l'**attente moyenne** au carrefour d'arrivée. L'attente **réelle** au feu dépend de la
-phase exacte du cycle, qu'ils ne connaissent pas : c'est une part d'aléa non prévisible.
+  phase exacte du cycle, qu'ils ne connaissent pas : c'est une part d'aléa non prévisible.
 
-### 2.5 Environnement RL (`TrafficEnv`, interface type Gym)
+### 2.5 Virages et sécurité
+
+Pour tourner, le véhicule ralentit. Chaque manoeuvre a aussi un niveau de risque (`config.py`, `VIRAGES` et
+`SECURITE`) :
+
+| Manoeuvre | Ralentissement | Points de risque |
+|---|---|---|
+| Tout droit | 0 s | 0 |
+| À droite | 4 s | 1 |
+| À gauche à un feu | 7 s | 1 (mouvement protégé par le cycle) |
+| À gauche sans feu | 7 s | 3 (on coupe le flux d'en face) |
+| Virage dans un coin de la grille | 4 ou 7 s | 0 (pas de trafic à couper) |
+| En plus : repartir d'un stop | — | +1 (on coupe la route prioritaire) |
+| En plus : tronçon avec un incident en cours | — | +2 |
+
+Chaque point de risque coûte l'équivalent de **0,5 min** dans la récompense : l'agent arbitre entre gagner du
+temps et éviter les manoeuvres dangereuses. Les Dijkstra et l'oracle comptent le ralentissement des virages,
+mais pas le risque (ils minimisent seulement le temps).
+
+### 2.6 Environnement RL (`TrafficEnv`, interface type Gym)
 
 - **Actions** : 4 directions (Nord, Est, Sud, Ouest). Un masque retire les routes inexistantes, interdites ou le demi-tour.
-- **État** (40 variables, normalisées entre 0 et 1) :
+- **État** (48 variables, normalisées entre 0 et 1) :
   - 8 variables générales : position, destination, écart à la destination, heure (sin et cos) ;
-  - 8 variables pour chacune des 4 routes sortantes : validité, destination atteinte, carrefour déjà visité, temps
+  - 10 variables pour chacune des 4 routes sortantes : validité, destination atteinte, carrefour déjà visité, temps
     actuel du tronçon, temps restant en vitesse libre, temps restant estimé sur le trafic actuel, **temps prédit
-    par l'ANN à t+5**, **temps restant estimé sur les prédictions ANN**.
-- **Récompense** : −1 par minute passée, +20 à l'arrivée, −5 si un carrefour est revisité. Le tout est multiplié
-  par 0,1 pour l'apprentissage.
+    par l'ANN à t+5**, **temps restant estimé sur les prédictions ANN**, **ralentissement du virage**,
+    **points de risque de la manoeuvre**.
+- **Récompense** : −1 par minute passée (virages et attentes compris), −0,5 par point de risque, +20 à l'arrivée,
+  −5 si un carrefour est revisité. Le tout est multiplié par 0,1 pour l'apprentissage.
 - Un épisode compte au plus 40 étapes. Les scénarios ont origine et destination à au moins 5 carrefours d'écart,
   avec 70 % des départs en pointe.
 - **Jours** : 40 journées pour l'entraînement (graines 0 à 39) et 20 journées de test jamais vues (500 à 519).
@@ -123,7 +143,7 @@ L'ANN réduit l'erreur absolue moyenne de 21 % par rapport au modèle naïf, et 
 
 ## 4. Agents ANN + RL
 
-Les trois agents reçoivent le même état de 40 variables, prédictions ANN comprises.
+Les trois agents reçoivent le même état de 48 variables, prédictions ANN, virages et risque compris.
 
 ### 4.1 DQN avec ANN
 
@@ -131,12 +151,12 @@ Deep Q-Network (Mnih et al., 2015), avec réseau cible et mémoire de rejeu, com
 
 | Couche | Taille | Activation |
 |---|---|---|
-| Entrée | 40 | — |
+| Entrée | 48 | — |
 | Cachée 1 | 128 | ReLU |
 | Cachée 2 | 128 | ReLU |
 | Sortie | 4 (une Q-valeur par direction) | linéaire |
 
-- **2 couches cachées**, **22 276 paramètres**.
+- **2 couches cachées**, **23 300 paramètres**.
 - **Mise à jour** : `Q(s,a) ← r + γ · max_a' Q_cible(s',a')`, perte MSE, en ne considérant que les actions autorisées en s'.
 
 ### 4.2 D3QN avec ANN (Double + Dueling DQN)
@@ -147,11 +167,12 @@ Deep Q-Network (Mnih et al., 2015), avec réseau cible et mémoire de rejeu, com
 
 | Partie | Couches |
 |---|---|
-| Tronc commun | 40 → 128 → 128 (ReLU) |
+| Tronc commun | 48 → 128 → 128 (ReLU) |
 | Tête valeur V(s) | 128 → 64 (ReLU) → 1 |
 | Tête avantage A(s,a) | 128 → 64 (ReLU) → 4 |
 
-- **4 couches cachées sur le chemin le plus long** (2 dans le tronc, 1 dans chaque tête), **38 597 paramètres**.
+- **3 couches cachées sur chaque chemin** (2 dans le tronc commun, puis 1 dans la tête valeur ou avantage),
+  **39 621 paramètres**.
 
 ### 4.3 D3QN résiduel avec ANN (agent principal)
 
@@ -160,8 +181,9 @@ d'un Dijkstra et n'apprend que des corrections :
 
 `Q(s,a) = 0,1 × a_priori(s,a) + f_θ(s,a)`
 
-- `a_priori(s,a) = −(temps prédit du tronçon a + temps restant ensuite)`, calculé par **Dijkstra sur les prédictions ANN** ;
-- `f_θ` a la même architecture que le D3QN (38 597 paramètres). La dernière couche de la tête avantage est
+- `a_priori(s,a) = −(temps prédit du tronçon a + temps restant ensuite + ralentissement du virage + 0,5 × risque)`.
+  Le temps restant est calculé par **Dijkstra sur les prédictions ANN** ;
+- `f_θ` a la même architecture que le D3QN (39 621 paramètres). La dernière couche de la tête avantage est
   initialisée à zéro : au départ, l'agent se comporte exactement comme Dijkstra ;
 - une **pénalité** (coefficient 0,5) porte sur la partie de f_θ qui dépend de l'action. L'agent ne s'écarte donc de
   Dijkstra que si c'est payant de façon répétée ;
@@ -198,39 +220,43 @@ d'un Dijkstra et n'apprend que des corrections :
 
 ## 6. Résultats (400 trajets de test, 20 jours jamais vus, moyenne de 3 graines)
 
-| Méthode | Type | Temps moyen (min) | En pointe (min) | Arrivées |
-|---|---|---|---|---|
-| Dijkstra distance | référence | 24,92 | 27,71 | 100 % |
-| Dijkstra trafic actuel | référence | 19,81 | 21,77 | 100 % |
-| DQN avec ANN | **ANN + RL** | 19,14 | 20,98 | 100 % |
-| D3QN avec ANN | **ANN + RL** | 19,11 | 20,96 | 100 % |
-| GPS sur trafic actuel | référence | 18,45 | 20,23 | 100 % |
-| **D3QN résiduel avec ANN** | **ANN + RL** | **18,47** | **20,25** | 100 % |
-| GPS sur prédictions ANN | référence | 18,34 | 20,11 | 100 % |
-| Oracle | plafond | 17,49 | 19,12 | 100 % |
+| Méthode | Type | Temps moyen (min) | En pointe (min) | Risque / trajet | Virages à gauche |
+|---|---|---|---|---|---|
+| Dijkstra distance | référence | 25,08 | 27,87 | 5,93 | 1,18 |
+| Dijkstra trafic actuel | référence | 20,00 | 21,97 | 4,46 | 1,19 |
+| DQN avec ANN | **ANN + RL** | 19,23 | 21,06 | 4,07 | 1,07 |
+| D3QN avec ANN | **ANN + RL** | 19,58 | 21,47 | **3,98** | **1,03** |
+| GPS sur trafic actuel | référence | 18,64 | 20,45 | 4,33 | 1,20 |
+| **D3QN résiduel avec ANN** | **ANN + RL** | **18,72** | **20,50** | 4,14 | 1,12 |
+| GPS sur prédictions ANN | référence | 18,52 | 20,30 | 4,25 | 1,20 |
+| Oracle | plafond (temps seul) | 17,70 | 19,33 | 4,12 | 1,15 |
 
-Écart entre graines pour le D3QN résiduel avec ANN : 18,39 à 18,53 min.
+Tous arrivent à destination dans 100 % des cas. Écart entre graines pour le D3QN résiduel avec ANN : 18,70 à 18,76 min.
+Les références (GPS, oracle) minimisent le temps, virages compris, mais ignorent le risque.
 
 **Tests appariés** (Wilcoxon) :
 
-| Comparaison | Écart | p |
-|---|---|---|
-| D3QN résiduel avec ANN vs Dijkstra trafic actuel | −6,8 % | 2·10⁻⁹ |
-| D3QN résiduel avec ANN vs DQN avec ANN | −3,5 % | < 10⁻¹⁸ |
-| D3QN résiduel avec ANN vs D3QN avec ANN | −3,4 % | < 10⁻¹⁸ |
-| D3QN résiduel avec ANN vs GPS sur trafic actuel | +0,1 % | 0,05 |
-| D3QN résiduel avec ANN vs GPS sur prédictions ANN | +0,7 % | 6·10⁻⁴ |
+| Comparaison (D3QN résiduel avec ANN contre…) | Temps | p (temps) | Risque | p (risque) |
+|---|---|---|---|---|
+| Dijkstra trafic actuel (chemin figé) | −6,4 % | 3·10⁻⁵ | 4,46 → 4,14 (−7 %) | 0,016 |
+| DQN avec ANN | −2,6 % | 5·10⁻¹³ | 4,07 → 4,14 | 0,99 |
+| D3QN avec ANN | −4,4 % | 2·10⁻²¹ | 3,98 → 4,14 | 0,39 |
+| GPS sur trafic actuel | +0,4 % | 4·10⁻⁵ | 4,33 → 4,14 (−4 %) | 0,09 |
+| GPS sur prédictions ANN | +1,1 % | 3·10⁻⁹ | 4,25 → 4,14 (−3 %) | 0,36 |
 
 ### Conclusions
 
-1. Le **D3QN résiduel avec ANN** est la meilleure des trois solutions ANN + RL : 3,5 % plus rapide que le DQN et le
-   D3QN, de façon très significative.
-2. Il gagne 26 % sur le plus court chemin en distance et 6,8 % sur un itinéraire calculé une seule fois au départ.
-3. Il fait jeu égal avec un GPS qui recalcule à chaque carrefour, et reste 0,7 % derrière le même GPS recalculé sur
-   les prédictions de l'ANN. L'apprentissage par renforcement n'ajoute pas de gain au-delà du Dijkstra sur lequel il
-   s'appuie.
-4. L'ANN prédit mieux que le modèle naïf (R² 0,936 contre 0,905). Mais sur ce réseau à sens uniques et feux, l'écart
-   d'information se traduit par moins de 1 % sur le temps de trajet. L'oracle montre que la marge théorique est de 5 %.
+1. Le **D3QN résiduel avec ANN** reste le plus rapide des trois agents ANN + RL : 2,6 % de moins que le DQN et
+   4,4 % de moins que le D3QN.
+2. **Sécurité** : les trois agents prennent moins de risques que les GPS, qui ne cherchent que le temps.
+   Le D3QN avec ANN est le plus prudent (3,98 points, 1,03 virage à gauche par trajet), mais aussi le plus lent.
+   Le D3QN résiduel se place entre les deux : −4 % de risque par rapport au GPS sur trafic actuel, pour +0,4 % de temps.
+   Seul l'écart avec Dijkstra à chemin figé est significatif (p = 0,016).
+3. Avec un poids de 0,5 min par point de risque, l'arbitrage reste modeste : les trajets les plus rapides sont déjà
+   assez sûrs. Augmenter `SECURITE["poids_min"]` dans `config.py` rendrait les agents plus prudents, au prix de
+   trajets plus longs.
+4. L'ANN prédit mieux que le modèle naïf (R² 0,936 contre 0,905). Le GPS recalculé sur ses prédictions est 0,7 %
+   plus rapide que sur le trafic actuel (p = 0,04).
 
 ### Limites
 

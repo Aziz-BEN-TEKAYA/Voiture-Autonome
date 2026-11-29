@@ -35,8 +35,10 @@ def executer_episode(env, politique, origine, destination, heure, jour, incident
             for a, e in enumerate(env.reseau.sortants[env.noeud]):
                 if not autorise[a]:
                     continue
+                typ, ralenti, risque = env.manoeuvre(a)
                 options.append({
                     "action": a, "direction": DIRECTIONS[a], "troncon": int(e),
+                    "manoeuvre": typ, "ralenti_s": round(ralenti * 60), "risque": int(risque),
                     "vers": int(env.reseau.v[e]),
                     "temps_actuel": round(float(t_act[e]), 2), "temps_predit": round(float(t_pred[e]), 2),
                     "score": None if sc is None else round(float(sc[a]), 3),
@@ -50,9 +52,11 @@ def executer_episode(env, politique, origine, destination, heure, jour, incident
         if detail:
             decisions.append({"carrefour": int(noeud), "minute": round(minute, 2), "choix": int(a),
                               "direction": DIRECTIONS[a], "troncon": int(info["troncon"]),
-                              "duree": round(info["duree"], 2), "options": options})
+                              "duree": round(info["duree"], 2), "options": options,
+                              "manoeuvre": info["manoeuvre"], "risque": int(info["risque"])})
     res = {"methode": politique.nom, "arrive": bool(info["arrive"]), "temps": float(info["temps_total"]),
            "etapes": env.etapes, "recompense": total_r, "chemin": [int(n) for n in env.chemin],
+           "risque": float(env.risque_total), "gauches": env.nb_gauche, "droites": env.nb_droite,
            "troncons": [int(e) for e in troncons]}
     if detail:
         res["decisions"] = decisions

@@ -14,9 +14,10 @@ class TrafficEnv:
         valide, mène à la destination, carrefour déjà visité, temps actuel du tronçon,
         temps restant en vitesse libre depuis le carrefour suivant,
         temps restant estimé avec le trafic actuel,
-        [+ avec ANN : temps prédit à t+5 du tronçon, temps restant estimé avec les prédictions]
+        [+ avec ANN : temps prédit à t+5 du tronçon, temps restant estimé avec les prédictions],
+        ralentissement du virage, points de risque de la manoeuvre
     Action : index de la route sortante (0=N, 1=E, 2=S, 3=O), les actions invalides sont masquées.
-    Récompense : -(minutes passées sur le tronçon), + bonus à l'arrivée, - pénalité si revisite.
+    Récompense : -(minutes passées, virage compris) - poids x risque, + bonus à l'arrivée, - pénalité si revisite.
     """
 
     def __init__(self, reseau=None, predicteur=None, utiliser_ann=True, jours=None,
@@ -36,7 +37,7 @@ class TrafficEnv:
 
     @staticmethod
     def dim_etat_pour(utiliser_ann):
-        return 8 + NB_ACTIONS * (8 if utiliser_ann else 6)
+        return 8 + NB_ACTIONS * (10 if utiliser_ann else 8)
 
     @property
     def dim_etat(self):
@@ -101,6 +102,8 @@ class TrafficEnv:
         self.noeud = self.origine
         self.visites = {self.origine}
         self.precedent = None   # carrefour d'où l'on vient (demi-tour interdit)
+        self.entrant = None     # tronçon par lequel on est arrivé (pour le type de virage)
+        self.risque_total, self.nb_gauche, self.nb_droite = 0.0, 0, 0
         self.etapes = 0
         self.termine = False
         self.chemin = [self.origine]
@@ -119,16 +122,29 @@ class TrafficEnv:
     def reseau_demi_tour_interdit(self):
         return config.RESEAU.get("demi_tour_interdit", False)
 
+    def manoeuvre(self, action):
+        """(type, ralentissement en minutes, points de risque) si l'on prend la route `action` maintenant."""
+        e = self.reseau.sortants[self.noeud][action]
+        typ, ralenti, risque = self.reseau.manoeuvre(self.entrant, e)
+        if self.j.incident[self._m(), e]:
+            risque += config.SECURITE["incident"]
+        return typ, ralenti, risque
+
     def step(self, action):
         assert not self.termine, "épisode terminé : appeler reset()"
         e = self.reseau.sortants[self.noeud][action]
         if e is None or not self.masque()[action]:
             raise ValueError(f"action interdite {action} au carrefour {self.noeud}")
+        typ, ralenti, risque = self.manoeuvre(action)
         t0 = self.minute
-        trajectoire = self._parcourir(e)
+        trajectoire = self._parcourir(e, ralenti)
         duree = self.minute - t0
         v = int(self.reseau.v[e])
-        recompense = -duree
+        recompense = -duree - config.SECURITE["poids_min"] * risque
+        self.risque_total += risque
+        self.nb_gauche += typ == "à gauche"
+        self.nb_droite += typ == "à droite"
+        self.entrant = e
         if v in self.visites:
             recompense -= self.p["penalite_revisite"]
         self.visites.add(v)
@@ -141,13 +157,17 @@ class TrafficEnv:
             recompense += self.p["bonus_arrivee"]
         self.termine = arrive or self.etapes >= self.p["max_etapes"]
         info = {"troncon": e, "duree": duree, "minute": self.minute, "arrive": arrive,
-                "temps_total": self.minute - self.minute_depart, "trajectoire": trajectoire}
+                "temps_total": self.minute - self.minute_depart, "trajectoire": trajectoire,
+                "manoeuvre": typ, "risque": risque, "ralenti": ralenti}
         return self.etat(), recompense, self.termine, info
 
-    def _parcourir(self, e):
-        """Avance minute par minute sur le tronçon (la vitesse suit la congestion du moment),
-        puis attend au feu ou au stop du carrefour d'arrivée."""
+    def _parcourir(self, e, ralenti=0.0):
+        """Ralentit pour tourner, avance minute par minute sur le tronçon (la vitesse suit la congestion
+        du moment), puis attend au feu ou au stop du carrefour d'arrivée."""
         progression, points = 0.0, [(self.minute, 0.0)]
+        if ralenti > 0:   # virage : le véhicule reste au carrefour le temps de ralentir et tourner
+            self.minute += ralenti
+            points.append((self.minute, 0.0))
         while progression < 1 - 1e-9:
             tt = self.j.route[self._m(), e]
             reste_minute = 1 - (self.minute - np.floor(self.minute))
@@ -185,16 +205,20 @@ class TrafficEnv:
         self.prior = np.zeros(NB_ACTIONS)
         feats = []
         autorise = self.masque()
+        ps, vmax = config.SECURITE, max(config.VIRAGES.values()) / 60
         for a, e in enumerate(R.sortants[self.noeud]):
             if not autorise[a]:
-                feats += [0.0] * (8 if self.utiliser_ann else 6)
+                feats += [0.0] * (10 if self.utiliser_ann else 8)
                 continue
             v = R.v[e]
-            self.prior[a] = -(t_ref[e] + c_ref[v])
+            _, ralenti, risque = self.manoeuvre(a)
+            # A priori : temps (virage compris) + coût de sécurité de la manoeuvre immédiate
+            self.prior[a] = -(t_ref[e] + c_ref[v] + ralenti + ps["poids_min"] * risque)
             f = [1.0, float(v == self.destination), float(v in self.visites),
                  min(t_act[e] / self.t_norm, 1), min(R.cout_libre[v, self.destination] / self.c_norm, 1),
                  min(cout_act[v] / self.c_norm, 1)]
             if self.utiliser_ann:
                 f += [min(t_pred[e] / self.t_norm, 1), min(cout_pred[v] / self.c_norm, 1)]
+            f += [ralenti / vmax, min(risque / config.RISQUE_MAX, 1)]
             feats += f
         return np.array(base + feats, dtype=np.float32)
