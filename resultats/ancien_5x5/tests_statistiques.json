@@ -1,0 +1,54 @@
+{
+  "DQN sans ANN vs DQN avec ANN": {
+    "gain_moyen_min": -0.00240043330425631,
+    "gain_relatif": -0.0007442923821283249,
+    "p_wilcoxon": 0.5010189773800648,
+    "p_student_apparie": 0.8610402694560875,
+    "part_scenarios_ameliores": 0.305,
+    "part_scenarios_degrades": 0.2825
+  },
+  "DQN sans ANN vs D3QN avec ANN": {
+    "gain_moyen_min": -0.0009907407828359306,
+    "gain_relatif": -0.00030719487853343795,
+    "p_wilcoxon": 0.4057402756137096,
+    "p_student_apparie": 0.9057463473280813,
+    "part_scenarios_ameliores": 0.2675,
+    "part_scenarios_degrades": 0.3025
+  },
+  "Dijkstra trafic actuel vs DQN avec ANN": {
+    "gain_moyen_min": -0.13725091182053784,
+    "gain_relatif": -0.04441387646091825,
+    "p_wilcoxon": 2.0732242516642645e-43,
+    "p_student_apparie": 4.658012042757745e-21,
+    "part_scenarios_ameliores": 0.0025,
+    "part_scenarios_degrades": 0.6325
+  },
+  "Q-learning tabulaire vs DQN avec ANN": {
+    "gain_moyen_min": 2.9032445053064633,
+    "gain_relatif": 0.4735532779332204,
+    "p_wilcoxon": 4.0660804505650474e-35,
+    "p_student_apparie": 7.462338974812254e-14,
+    "part_scenarios_ameliores": 0.5725,
+    "part_scenarios_degrades": 0.14
+  },
+  "par_graine": {
+    "0.0": {
+      "D3QN avec ANN": 3.205,
+      "DQN avec ANN": 3.271,
+      "DQN sans ANN": 3.218,
+      "Q-learning tabulaire": 6.432
+    },
+    "1.0": {
+      "D3QN avec ANN": 3.265,
+      "DQN avec ANN": 3.196,
+      "DQN sans ANN": 3.202,
+      "Q-learning tabulaire": 5.909
+    },
+    "2.0": {
+      "D3QN avec ANN": 3.208,
+      "DQN avec ANN": 3.215,
+      "DQN sans ANN": 3.255,
+      "Q-learning tabulaire": 6.052
+    }
+  }
+}

@@ -1,0 +1,317 @@
+Réseau : 49 carrefours, 144 tronçons
+OK  BPR croissante avec le volume
+OK  pointes : matin x4.87, creux x1.11, soir x5.13 (temps / temps libre)
+OK  Dijkstra distance 0->48 : 12 tronçons, 13442 m, 69.8 min simulées à 8h
+Figure : resultats/verification_simulateur.png
+jour 1/21jour 2/21jour 3/21jour 4/21jour 5/21jour 6/21jour 7/21jour 8/21jour 9/21jour 10/21jour 11/21jour 12/21jour 13/21jour 14/21jour 15/21jour 16/21jour 17/21jour 18/21jour 19/21jour 20/21jour 21/21
+1,442,448 lignes -> C:\Users\bente\Desktop\guidage-rl-ann\projet\data\trafic_historique.csv
+train : jours 0-13 (961,632), val : 14-16 (206,064), test : 17-20 (274,752)
+epoch  1  mse train 0.09355  val 0.34228
+epoch  2  mse train 0.08874  val 0.32276
+epoch  3  mse train 0.08628  val 0.31241
+epoch  4  mse train 0.08488  val 0.30341
+epoch  5  mse train 0.08385  val 0.30177
+epoch  6  mse train 0.08295  val 0.29217
+epoch  7  mse train 0.08205  val 0.28688
+epoch  8  mse train 0.08128  val 0.28531
+epoch  9  mse train 0.08056  val 0.28011
+epoch 10  mse train 0.08006  val 0.27505
+epoch 11  mse train 0.07945  val 0.26998
+epoch 12  mse train 0.07899  val 0.26611
+epoch 13  mse train 0.07854  val 0.27032
+epoch 14  mse train 0.07814  val 0.26918
+epoch 15  mse train 0.07772  val 0.26229
+epoch 16  mse train 0.07736  val 0.25834
+epoch 17  mse train 0.07689  val 0.26279
+epoch 18  mse train 0.07667  val 0.25525
+epoch 19  mse train 0.07642  val 0.26453
+epoch 20  mse train 0.07616  val 0.26244
+epoch 21  mse train 0.07584  val 0.25888
+epoch 22  mse train 0.07563  val 0.26407
+epoch 23  mse train 0.07544  val 0.25014
+epoch 24  mse train 0.07520  val 0.24956
+epoch 25  mse train 0.07511  val 0.25672
+{
+  "ANN": {
+    "MAE": 0.10711155914177951,
+    "RMSE": 0.6726554119592738,
+    "R2": 0.9364113302178079
+  },
+  "naif": {
+    "MAE": 0.1361532050722106,
+    "RMSE": 0.8224624631550795,
+    "R2": 0.9049336914047718
+  },
+  "ANN_situations_evolutives": {
+    "MAE": 0.6682467232916899,
+    "RMSE": 1.739585357735224,
+    "R2": 0.7691030363824046
+  },
+  "naif_situations_evolutives": {
+    "MAE": 0.899043631328127,
+    "RMSE": 2.153156935234389,
+    "R2": 0.6462649413568382
+  }
+}
+300 scénarios, durée moyenne 18.4 min
+                                     temps moyen  gain vs recalcul actuel (%)  trajets différents (%)
+Dijkstra distance                          24.26                       -32.05                   73.67
+Dijkstra trafic actuel                     19.74                        -7.47                   21.00
+Dijkstra recalcul (trafic actuel)          18.37                         0.00                    0.00
+Dijkstra recalcul (prédictions ANN)        18.22                         0.82                   11.67
+Dijkstra recalcul (oracle t+5)             18.32                         0.28                   22.33
+Oracle (futur connu)                       17.35                         5.56                   28.00
+
+=== dqn_ann | graine 0 ===
+  ep   250  récompense moy -109.93  arrivée 58.0%  eps 0.779
+  ep   500  récompense moy  -67.90  arrivée 83.6%  eps 0.606
+  ep   750  récompense moy  -43.04  arrivée 94.8%  eps 0.472
+  ep  1000  récompense moy  -24.63  arrivée 99.2%  eps 0.368
+  ep  1250  récompense moy  -13.73  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy  -12.04  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -8.16  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -3.69  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.73  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -1.57  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    0.19  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    0.86  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    0.56  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -0.20  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    0.53  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy   -0.12  arrivée 100.0%  eps 0.050
+  terminé en 349 s
+
+=== d3qn_ann | graine 0 ===
+  ep   250  récompense moy -102.83  arrivée 63.2%  eps 0.779
+  ep   500  récompense moy  -67.48  arrivée 84.0%  eps 0.606
+  ep   750  récompense moy  -40.97  arrivée 94.4%  eps 0.472
+  ep  1000  récompense moy  -21.97  arrivée 98.0%  eps 0.368
+  ep  1250  récompense moy  -14.35  arrivée 99.6%  eps 0.286
+  ep  1500  récompense moy  -12.44  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -6.39  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.65  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.37  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -1.44  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy   -0.33  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy   -0.05  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy   -0.40  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -0.20  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    0.23  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy   -0.72  arrivée 100.0%  eps 0.050
+  terminé en 635 s
+
+=== d3qnr_ann | graine 0 ===
+  ep   250  récompense moy   -4.54  arrivée 100.0%  eps 0.156
+  ep   500  récompense moy   -4.46  arrivée 100.0%  eps 0.121
+  ep   750  récompense moy   -4.11  arrivée 100.0%  eps 0.094
+  ep  1000  récompense moy   -1.93  arrivée 100.0%  eps 0.074
+  ep  1250  récompense moy    1.25  arrivée 100.0%  eps 0.057
+  ep  1500  récompense moy    1.05  arrivée 100.0%  eps 0.045
+  ep  1750  récompense moy    1.51  arrivée 100.0%  eps 0.035
+  ep  2000  récompense moy    1.21  arrivée 100.0%  eps 0.027
+  ep  2250  récompense moy    2.14  arrivée 100.0%  eps 0.021
+  ep  2500  récompense moy    1.76  arrivée 100.0%  eps 0.020
+  ep  2750  récompense moy    2.07  arrivée 100.0%  eps 0.020
+  ep  3000  récompense moy    2.10  arrivée 100.0%  eps 0.020
+  terminé en 320 s
+
+=== dqn_ann | graine 1 ===
+  ep   250  récompense moy -103.46  arrivée 64.0%  eps 0.779
+  ep   500  récompense moy  -62.25  arrivée 88.8%  eps 0.606
+  ep   750  récompense moy  -39.04  arrivée 96.0%  eps 0.472
+  ep  1000  récompense moy  -22.22  arrivée 98.0%  eps 0.368
+  ep  1250  récompense moy  -15.27  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy   -7.02  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -4.90  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.97  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -2.11  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -0.80  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    0.64  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy   -0.31  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy   -0.15  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -1.23  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    1.18  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    0.73  arrivée 100.0%  eps 0.050
+  terminé en 339 s
+
+=== d3qn_ann | graine 1 ===
+  ep   250  récompense moy -105.69  arrivée 62.8%  eps 0.779
+  ep   500  récompense moy  -65.79  arrivée 87.6%  eps 0.606
+  ep   750  récompense moy  -37.76  arrivée 96.0%  eps 0.472
+  ep  1000  récompense moy  -26.40  arrivée 98.0%  eps 0.368
+  ep  1250  récompense moy  -12.69  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy   -8.33  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -6.36  arrivée 99.6%  eps 0.174
+  ep  2000  récompense moy   -5.39  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -2.72  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -0.36  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy   -0.64  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy   -0.03  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy   -0.13  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -0.76  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    0.73  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.39  arrivée 100.0%  eps 0.050
+  terminé en 589 s
+
+=== d3qnr_ann | graine 1 ===
+  ep   250  récompense moy   -7.14  arrivée 100.0%  eps 0.156
+  ep   500  récompense moy   -4.11  arrivée 100.0%  eps 0.121
+  ep   750  récompense moy   -2.28  arrivée 100.0%  eps 0.094
+  ep  1000  récompense moy   -0.78  arrivée 100.0%  eps 0.074
+  ep  1250  récompense moy    1.27  arrivée 100.0%  eps 0.057
+  ep  1500  récompense moy    1.28  arrivée 100.0%  eps 0.045
+  ep  1750  récompense moy    1.38  arrivée 100.0%  eps 0.035
+  ep  2000  récompense moy    0.86  arrivée 100.0%  eps 0.027
+  ep  2250  récompense moy    1.97  arrivée 100.0%  eps 0.021
+  ep  2500  récompense moy    2.68  arrivée 100.0%  eps 0.020
+  ep  2750  récompense moy    2.77  arrivée 100.0%  eps 0.020
+  ep  3000  récompense moy    0.95  arrivée 100.0%  eps 0.020
+  terminé en 250 s
+
+=== dqn_ann | graine 2 ===
+  ep   250  récompense moy -110.06  arrivée 56.0%  eps 0.779
+  ep   500  récompense moy  -62.92  arrivée 85.2%  eps 0.606
+  ep   750  récompense moy  -38.04  arrivée 96.8%  eps 0.472
+  ep  1000  récompense moy  -24.06  arrivée 98.8%  eps 0.368
+  ep  1250  récompense moy  -19.39  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy   -8.64  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -5.98  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -3.56  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -2.65  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -2.11  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy   -2.34  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy   -1.16  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy   -0.06  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -1.16  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    0.03  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    0.45  arrivée 100.0%  eps 0.050
+  terminé en 328 s
+
+=== d3qn_ann | graine 2 ===
+  ep   250  récompense moy -111.50  arrivée 58.8%  eps 0.779
+  ep   500  récompense moy  -66.68  arrivée 84.4%  eps 0.606
+  ep   750  récompense moy  -37.97  arrivée 96.4%  eps 0.472
+  ep  1000  récompense moy  -22.78  arrivée 98.8%  eps 0.368
+  ep  1250  récompense moy  -15.36  arrivée 99.6%  eps 0.286
+  ep  1500  récompense moy  -11.39  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -7.42  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.33  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -2.38  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -2.11  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy   -1.46  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy   -1.03  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy   -1.86  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy   -1.07  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    0.91  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy   -0.19  arrivée 100.0%  eps 0.050
+  terminé en 585 s
+
+=== d3qnr_ann | graine 2 ===
+  ep   250  récompense moy   -7.41  arrivée 100.0%  eps 0.156
+  ep   500  récompense moy   -4.85  arrivée 100.0%  eps 0.121
+  ep   750  récompense moy   -2.37  arrivée 100.0%  eps 0.094
+  ep  1000  récompense moy   -0.79  arrivée 100.0%  eps 0.074
+  ep  1250  récompense moy   -0.65  arrivée 100.0%  eps 0.057
+  ep  1500  récompense moy    0.13  arrivée 100.0%  eps 0.045
+  ep  1750  récompense moy    1.60  arrivée 100.0%  eps 0.035
+  ep  2000  récompense moy    2.54  arrivée 100.0%  eps 0.027
+  ep  2250  récompense moy    2.13  arrivée 100.0%  eps 0.021
+  ep  2500  récompense moy    1.34  arrivée 100.0%  eps 0.020
+  ep  2750  récompense moy    1.01  arrivée 100.0%  eps 0.020
+  ep  3000  récompense moy    1.19  arrivée 100.0%  eps 0.020
+  terminé en 308 s
+évaluation : Dijkstra distance
+évaluation : Dijkstra trafic actuel
+évaluation : Dijkstra recalcul (trafic actuel)
+évaluation : Dijkstra recalcul (prédictions ANN)
+évaluation : Oracle (futur connu)
+évaluation : DQN avec ANN (graine 0)
+évaluation : D3QN avec ANN (graine 0)
+évaluation : D3QN résiduel avec ANN (graine 0)
+évaluation : DQN avec ANN (graine 1)
+évaluation : D3QN avec ANN (graine 1)
+évaluation : D3QN résiduel avec ANN (graine 1)
+évaluation : DQN avec ANN (graine 2)
+évaluation : D3QN avec ANN (graine 2)
+évaluation : D3QN résiduel avec ANN (graine 2)
+                                     temps_moyen  ecart_type  temps_pointe  temps_penalise  taux_arrivee  etapes
+methode                                                                                                         
+Dijkstra distance                         24.917      15.308        27.712          24.917           1.0   6.645
+Dijkstra trafic actuel                    19.806      12.047        21.765          19.806           1.0   7.325
+DQN avec ANN                              19.137      10.857        20.982          19.137           1.0   7.198
+D3QN avec ANN                             19.113      10.770        20.961          19.113           1.0   7.198
+Dijkstra recalcul (trafic actuel)         18.453       9.967        20.227          18.453           1.0   7.390
+D3QN résiduel avec ANN                    18.468       9.996        20.246          18.468           1.0   7.268
+Dijkstra recalcul (prédictions ANN)       18.340       9.882        20.105          18.340           1.0   7.365
+Oracle (futur connu)                      17.491       8.626        19.119          17.491           1.0   7.310
+{
+  "Dijkstra recalcul (trafic actuel) vs D3QN résiduel avec ANN": {
+    "gain_moyen_min": -0.01544539272178707,
+    "gain_relatif": -0.0008370255868619523,
+    "p_wilcoxon": 0.05283269070823631,
+    "p_student_apparie": 0.8062072745824495,
+    "part_scenarios_ameliores": 0.14,
+    "part_scenarios_degrades": 0.2225
+  },
+  "Dijkstra recalcul (trafic actuel) vs DQN avec ANN": {
+    "gain_moyen_min": -0.6847270826012797,
+    "gain_relatif": -0.037107123041692114,
+    "p_wilcoxon": 7.292596595463045e-19,
+    "p_student_apparie": 5.247976093536601e-08,
+    "part_scenarios_ameliores": 0.13,
+    "part_scenarios_degrades": 0.53
+  },
+  "Dijkstra recalcul (trafic actuel) vs D3QN avec ANN": {
+    "gain_moyen_min": -0.6599205958355335,
+    "gain_relatif": -0.03576279567384261,
+    "p_wilcoxon": 8.37378427333829e-18,
+    "p_student_apparie": 5.464700675925909e-08,
+    "part_scenarios_ameliores": 0.1225,
+    "part_scenarios_degrades": 0.5125
+  },
+  "Dijkstra trafic actuel vs D3QN résiduel avec ANN": {
+    "gain_moyen_min": 1.3374723755483615,
+    "gain_relatif": 0.0675299064107384,
+    "p_wilcoxon": 2.064807749788974e-09,
+    "p_student_apparie": 4.868172054025401e-10,
+    "part_scenarios_ameliores": 0.28,
+    "part_scenarios_degrades": 0.17
+  },
+  "Dijkstra recalcul (prédictions ANN) vs D3QN résiduel avec ANN": {
+    "gain_moyen_min": -0.12794802549338752,
+    "gain_relatif": -0.006976366391135162,
+    "p_wilcoxon": 0.0005863814014192848,
+    "p_student_apparie": 0.013941785787558966,
+    "part_scenarios_ameliores": 0.105,
+    "part_scenarios_degrades": 0.2075
+  },
+  "DQN avec ANN vs D3QN résiduel avec ANN": {
+    "gain_moyen_min": 0.6692816898794928,
+    "gain_relatif": 0.03497237329587997,
+    "p_wilcoxon": 6.523214320646443e-19,
+    "p_student_apparie": 1.2769332929190549e-09,
+    "part_scenarios_ameliores": 0.4875,
+    "part_scenarios_degrades": 0.145
+  },
+  "D3QN avec ANN vs D3QN résiduel avec ANN": {
+    "gain_moyen_min": 0.6444752031137463,
+    "gain_relatif": 0.03371985384381254,
+    "p_wilcoxon": 5.464320727711061e-19,
+    "p_student_apparie": 4.37164819857745e-09,
+    "part_scenarios_ameliores": 0.4825,
+    "part_scenarios_degrades": 0.1375
+  },
+  "Dijkstra recalcul (trafic actuel) vs Dijkstra recalcul (prédictions ANN)": {
+    "gain_moyen_min": 0.11250263277160044,
+    "gain_relatif": 0.006096807243129014,
+    "p_wilcoxon": 0.175008298276776,
+    "p_student_apparie": 0.07021186671306325,
+    "part_scenarios_ameliores": 0.0725,
+    "part_scenarios_degrades": 0.0525
+  }
+}
+graine                     0.0     1.0     2.0
+methode                                       
+D3QN avec ANN           19.093  18.905  19.340
+D3QN résiduel avec ANN  18.485  18.393  18.527
+DQN avec ANN            18.836  19.365  19.211

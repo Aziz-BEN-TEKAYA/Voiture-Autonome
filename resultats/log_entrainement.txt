@@ -1,0 +1,240 @@
+
+=== qlearning | graine 0 ===
+  ep   1000  récompense moy -188.16
+  ep   2000  récompense moy -173.31
+  ep   3000  récompense moy -161.85
+  ep   4000  récompense moy -145.69
+  ep   5000  récompense moy -127.17
+  ep   6000  récompense moy -116.89
+  ep   7000  récompense moy -106.54
+  ep   8000  récompense moy  -95.86
+  ep   9000  récompense moy  -91.79
+  ep  10000  récompense moy  -82.04
+  ep  11000  récompense moy  -73.95
+  ep  12000  récompense moy  -75.54
+  ep  13000  récompense moy  -71.65
+  ep  14000  récompense moy  -68.88
+  ep  15000  récompense moy  -67.90
+  ep  16000  récompense moy  -62.72
+  ep  17000  récompense moy  -61.71
+  ep  18000  récompense moy  -60.21
+  ep  19000  récompense moy  -53.42
+  ep  20000  récompense moy  -52.15
+  terminé en 119 s
+
+=== dqn | graine 0 ===
+  ep   250  récompense moy -157.45  arrivée 40.0%  eps 0.779
+  ep   500  récompense moy  -95.25  arrivée 79.2%  eps 0.606
+  ep   750  récompense moy  -52.56  arrivée 96.8%  eps 0.472
+  ep  1000  récompense moy  -30.63  arrivée 98.0%  eps 0.368
+  ep  1250  récompense moy  -19.04  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy  -12.58  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -7.05  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -5.01  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.07  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy    0.35  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.93  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.65  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    2.66  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    0.91  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.69  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    2.59  arrivée 100.0%  eps 0.050
+  terminé en 164 s
+
+=== dqn_ann | graine 0 ===
+  ep   250  récompense moy -157.17  arrivée 44.0%  eps 0.779
+  ep   500  récompense moy  -94.49  arrivée 77.2%  eps 0.606
+  ep   750  récompense moy  -53.52  arrivée 95.2%  eps 0.472
+  ep  1000  récompense moy  -30.31  arrivée 98.8%  eps 0.368
+  ep  1250  récompense moy  -17.53  arrivée 99.6%  eps 0.286
+  ep  1500  récompense moy  -13.61  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -7.61  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.53  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -0.47  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -0.52  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.99  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    2.24  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    3.08  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    1.44  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    1.48  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.73  arrivée 100.0%  eps 0.050
+  terminé en 167 s
+
+=== d3qn_ann | graine 0 ===
+  ep   250  récompense moy -156.88  arrivée 44.8%  eps 0.779
+  ep   500  récompense moy  -99.27  arrivée 78.8%  eps 0.606
+  ep   750  récompense moy  -56.68  arrivée 91.6%  eps 0.472
+  ep  1000  récompense moy  -31.18  arrivée 99.6%  eps 0.368
+  ep  1250  récompense moy  -17.97  arrivée 99.6%  eps 0.286
+  ep  1500  récompense moy  -12.24  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -7.29  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.12  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.21  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -1.49  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy   -0.03  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.84  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    2.92  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    1.04  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.25  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.86  arrivée 100.0%  eps 0.050
+  terminé en 266 s
+
+=== qlearning | graine 1 ===
+  ep   1000  récompense moy -186.26
+  ep   2000  récompense moy -175.39
+  ep   3000  récompense moy -158.85
+  ep   4000  récompense moy -147.01
+  ep   5000  récompense moy -129.82
+  ep   6000  récompense moy -117.75
+  ep   7000  récompense moy -106.51
+  ep   8000  récompense moy  -97.34
+  ep   9000  récompense moy  -89.51
+  ep  10000  récompense moy  -82.76
+  ep  11000  récompense moy  -77.05
+  ep  12000  récompense moy  -73.84
+  ep  13000  récompense moy  -71.36
+  ep  14000  récompense moy  -66.71
+  ep  15000  récompense moy  -63.77
+  ep  16000  récompense moy  -63.69
+  ep  17000  récompense moy  -63.01
+  ep  18000  récompense moy  -58.77
+  ep  19000  récompense moy  -54.76
+  ep  20000  récompense moy  -53.09
+  terminé en 114 s
+
+=== dqn | graine 1 ===
+  ep   250  récompense moy -157.99  arrivée 40.8%  eps 0.779
+  ep   500  récompense moy -103.88  arrivée 74.4%  eps 0.606
+  ep   750  récompense moy  -46.18  arrivée 94.4%  eps 0.472
+  ep  1000  récompense moy  -32.94  arrivée 99.2%  eps 0.368
+  ep  1250  récompense moy  -15.45  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy  -11.94  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -6.68  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -4.82  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.76  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy    1.00  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.95  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.69  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    0.32  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    2.98  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    1.68  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    2.48  arrivée 100.0%  eps 0.050
+  terminé en 149 s
+
+=== dqn_ann | graine 1 ===
+  ep   250  récompense moy -157.19  arrivée 40.8%  eps 0.779
+  ep   500  récompense moy  -98.42  arrivée 78.0%  eps 0.606
+  ep   750  récompense moy  -51.51  arrivée 93.6%  eps 0.472
+  ep  1000  récompense moy  -27.82  arrivée 98.4%  eps 0.368
+  ep  1250  récompense moy  -15.17  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy  -11.31  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -5.83  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -5.08  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -0.06  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy    0.65  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.92  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    2.88  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    1.74  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    2.66  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.58  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.90  arrivée 100.0%  eps 0.050
+  terminé en 164 s
+
+=== d3qn_ann | graine 1 ===
+  ep   250  récompense moy -155.91  arrivée 41.2%  eps 0.779
+  ep   500  récompense moy -100.10  arrivée 76.0%  eps 0.606
+  ep   750  récompense moy  -47.33  arrivée 98.0%  eps 0.472
+  ep  1000  récompense moy  -27.43  arrivée 100.0%  eps 0.368
+  ep  1250  récompense moy  -17.59  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy   -8.77  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -6.31  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -5.01  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.62  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -0.94  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.60  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.53  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    2.35  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    2.88  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.21  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    2.19  arrivée 100.0%  eps 0.050
+  terminé en 452 s
+
+=== qlearning | graine 2 ===
+  ep   1000  récompense moy -185.20
+  ep   2000  récompense moy -174.57
+  ep   3000  récompense moy -162.09
+  ep   4000  récompense moy -145.22
+  ep   5000  récompense moy -128.03
+  ep   6000  récompense moy -113.47
+  ep   7000  récompense moy -103.84
+  ep   8000  récompense moy  -98.01
+  ep   9000  récompense moy  -86.76
+  ep  10000  récompense moy  -86.15
+  ep  11000  récompense moy  -79.02
+  ep  12000  récompense moy  -77.12
+  ep  13000  récompense moy  -75.18
+  ep  14000  récompense moy  -62.39
+  ep  15000  récompense moy  -68.56
+  ep  16000  récompense moy  -64.14
+  ep  17000  récompense moy  -60.89
+  ep  18000  récompense moy  -59.59
+  ep  19000  récompense moy  -55.75
+  ep  20000  récompense moy  -53.07
+  terminé en 160 s
+
+=== dqn | graine 2 ===
+  ep   250  récompense moy -158.11  arrivée 40.4%  eps 0.779
+  ep   500  récompense moy  -94.73  arrivée 80.0%  eps 0.606
+  ep   750  récompense moy  -53.34  arrivée 94.8%  eps 0.472
+  ep  1000  récompense moy  -29.57  arrivée 98.4%  eps 0.368
+  ep  1250  récompense moy  -18.45  arrivée 100.0%  eps 0.286
+  ep  1500  récompense moy  -11.62  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -5.44  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -3.64  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy    0.21  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy    0.49  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    1.20  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    0.80  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    2.63  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    2.30  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.04  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.60  arrivée 100.0%  eps 0.050
+  terminé en 137 s
+
+=== dqn_ann | graine 2 ===
+  ep   250  récompense moy -161.30  arrivée 41.6%  eps 0.779
+  ep   500  récompense moy  -92.29  arrivée 78.0%  eps 0.606
+  ep   750  récompense moy  -52.83  arrivée 95.2%  eps 0.472
+  ep  1000  récompense moy  -25.68  arrivée 99.6%  eps 0.368
+  ep  1250  récompense moy  -19.15  arrivée 99.2%  eps 0.286
+  ep  1500  récompense moy  -10.55  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -7.81  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -1.76  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -1.19  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy    0.32  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    0.64  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.13  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    2.52  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    1.60  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    2.04  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    1.67  arrivée 100.0%  eps 0.050
+  terminé en 149 s
+
+=== d3qn_ann | graine 2 ===
+  ep   250  récompense moy -154.62  arrivée 45.6%  eps 0.779
+  ep   500  récompense moy  -91.70  arrivée 80.4%  eps 0.606
+  ep   750  récompense moy  -50.04  arrivée 97.2%  eps 0.472
+  ep  1000  récompense moy  -25.85  arrivée 100.0%  eps 0.368
+  ep  1250  récompense moy  -16.38  arrivée 99.6%  eps 0.286
+  ep  1500  récompense moy  -11.98  arrivée 100.0%  eps 0.223
+  ep  1750  récompense moy   -6.17  arrivée 100.0%  eps 0.174
+  ep  2000  récompense moy   -1.92  arrivée 100.0%  eps 0.135
+  ep  2250  récompense moy   -0.85  arrivée 100.0%  eps 0.105
+  ep  2500  récompense moy   -0.51  arrivée 100.0%  eps 0.082
+  ep  2750  récompense moy    0.34  arrivée 100.0%  eps 0.064
+  ep  3000  récompense moy    1.43  arrivée 100.0%  eps 0.050
+  ep  3250  récompense moy    1.70  arrivée 100.0%  eps 0.050
+  ep  3500  récompense moy    1.64  arrivée 100.0%  eps 0.050
+  ep  3750  récompense moy    1.74  arrivée 100.0%  eps 0.050
+  ep  4000  récompense moy    2.60  arrivée 100.0%  eps 0.050
+  terminé en 244 s

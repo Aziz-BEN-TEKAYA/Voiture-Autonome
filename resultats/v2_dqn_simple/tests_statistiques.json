@@ -1,0 +1,70 @@
+{
+  "DQN sans ANN vs DQN avec ANN": {
+    "gain_moyen_min": 0.12383825504508657,
+    "gain_relatif": 0.007641548871372517,
+    "p_wilcoxon": 0.5192662095010563,
+    "p_student_apparie": 0.2609604833653742,
+    "part_scenarios_ameliores": 0.42,
+    "part_scenarios_degrades": 0.375
+  },
+  "DQN sans ANN vs D3QN avec ANN": {
+    "gain_moyen_min": 0.056628137480417194,
+    "gain_relatif": 0.0034942892234218273,
+    "p_wilcoxon": 0.4508265774854844,
+    "p_student_apparie": 0.6422863394628906,
+    "part_scenarios_ameliores": 0.3975,
+    "part_scenarios_degrades": 0.4225
+  },
+  "Dijkstra trafic actuel vs DQN avec ANN": {
+    "gain_moyen_min": 1.0541172454560903,
+    "gain_relatif": 0.06151409929927289,
+    "p_wilcoxon": 0.0024051890832645926,
+    "p_student_apparie": 8.815336645229976e-05,
+    "part_scenarios_ameliores": 0.245,
+    "part_scenarios_degrades": 0.585
+  },
+  "Q-learning tabulaire vs DQN avec ANN": {
+    "gain_moyen_min": 53.9980885929061,
+    "gain_relatif": 0.770518905116617,
+    "p_wilcoxon": 7.489606358624606e-67,
+    "p_student_apparie": 6.907417967426112e-119,
+    "part_scenarios_ameliores": 0.9875,
+    "part_scenarios_degrades": 0.0075
+  },
+  "Dijkstra recalcul (trafic actuel) vs DQN avec ANN": {
+    "gain_moyen_min": -0.45904244606815114,
+    "gain_relatif": -0.02938242196574172,
+    "p_wilcoxon": 1.3192542295086854e-23,
+    "p_student_apparie": 1.7191452592904234e-05,
+    "part_scenarios_ameliores": 0.105,
+    "part_scenarios_degrades": 0.68
+  },
+  "Dijkstra recalcul (trafic actuel) vs Dijkstra recalcul (prédictions ANN)": {
+    "gain_moyen_min": 0.38055483751405433,
+    "gain_relatif": 0.02435858146172861,
+    "p_wilcoxon": 0.0068794315630094065,
+    "p_student_apparie": 0.0004364421562618393,
+    "part_scenarios_ameliores": 0.12,
+    "part_scenarios_degrades": 0.09
+  },
+  "par_graine": {
+    "0.0": {
+      "D3QN avec ANN": 16.252,
+      "DQN avec ANN": 16.09,
+      "DQN sans ANN": 16.125,
+      "Q-learning tabulaire": 71.944
+    },
+    "1.0": {
+      "D3QN avec ANN": 16.042,
+      "DQN avec ANN": 16.131,
+      "DQN sans ANN": 16.251,
+      "Q-learning tabulaire": 71.909
+    },
+    "2.0": {
+      "D3QN avec ANN": 16.154,
+      "DQN avec ANN": 16.025,
+      "DQN sans ANN": 16.241,
+      "Q-learning tabulaire": 66.388
+    }
+  }
+}

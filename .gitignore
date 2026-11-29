@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.idea/
+.vscode/
+# Données simulées volumineuses (régénérées par python -m simulateur.historique)
+data/

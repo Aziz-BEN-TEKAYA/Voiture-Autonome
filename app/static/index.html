@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guidage RL + ANN</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="carte"></div>
+
+<!-- Panneau latéral -->
+<aside id="panneau">
+  <header>
+    <div class="logo">⟡</div>
+    <div>
+      <h1>Guidage intelligent</h1>
+      <p class="sous-titre">DQN + prédiction ANN à t+5 min</p>
+    </div>
+  </header>
+  <nav class="onglets">
+    <button class="onglet actif" data-onglet="itineraire">Itinéraire</button>
+    <button class="onglet" data-onglet="decisions">Décisions</button>
+    <button class="onglet" data-onglet="resultats">Résultats</button>
+  </nav>
+
+  <section id="onglet-itineraire" class="contenu actif">
+    <div class="champs-od">
+      <div class="pastilles"><span class="pt a"></span><span class="pointilles"></span><span class="pt b"></span></div>
+      <div class="champs">
+        <button id="champ-origine" class="champ actif">Cliquez un carrefour : départ</button>
+        <button id="champ-destination" class="champ">Arrivée</button>
+      </div>
+      <button id="inverser" class="icone" title="Inverser">⇅</button>
+    </div>
+    <div class="ligne">
+      <label>Journée de test</label>
+      <select id="jour"></select>
+    </div>
+    <div class="ligne">
+      <label>Départ à <b id="heure-txt">08:00</b></label>
+      <input type="range" id="heure" min="360" max="1260" step="5" value="480">
+      <div class="raccourcis">
+        <button data-h="450">7h30 pointe</button><button data-h="720">12h creux</button><button data-h="1035">17h15 pointe</button>
+      </div>
+    </div>
+    <div class="ligne">
+      <label>Méthodes à comparer</label>
+      <div id="methodes"></div>
+    </div>
+    <button id="calculer" class="primaire" disabled>Calculer l'itinéraire</button>
+    <div id="resultats-itineraire"></div>
+  </section>
+
+  <section id="onglet-decisions" class="contenu">
+    <div class="ligne"><select id="methode-decisions"></select></div>
+    <p class="aide">Survolez une étape : la carte affiche le trafic que l'agent voyait à cet instant et les routes qu'il pouvait prendre.</p>
+    <div id="liste-decisions"><p class="vide">Calculez d'abord un itinéraire.</p></div>
+  </section>
+
+  <section id="onglet-resultats" class="contenu">
+    <div id="bloc-resultats"><p class="vide">Chargement…</p></div>
+  </section>
+</aside>
+
+<!-- Couches de trafic -->
+<div id="couches">
+  <button class="couche actif" data-couche="actuel">Trafic actuel</button>
+  <button class="couche" data-couche="predit">Prédit (t+5)</button>
+  <button class="couche" data-couche="anticipation">Anticipation ANN</button>
+</div>
+
+<!-- Voiture suivie pendant la lecture -->
+<div id="suivi" hidden>
+  <div id="suivi-nom"></div>
+  <div id="suivi-etat"></div>
+  <div id="suivi-decision"></div>
+</div>
+
+<!-- Horloge / lecture -->
+<div id="horloge">
+  <button id="lecture" class="rond" title="Lancer la simulation">▶</button>
+  <div class="hl">
+    <div class="hl-haut"><span id="horloge-txt">08:00</span><span id="horloge-info">Trafic affiché</span>
+      <label class="opt" title="La caméra suit la voiture sélectionnée"><input type="checkbox" id="suivre" checked> Suivre</label>
+      <label class="opt" title="Pause de 2 s à chaque carrefour pour lire la décision"><input type="checkbox" id="pause-decisions" checked> Pause aux carrefours</label>
+      <select id="vitesse" title="Vitesse"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select>
+    </div>
+    <input type="range" id="minute" min="0" max="1439" step="1" value="480">
+  </div>
+</div>
+
+<!-- Légende -->
+<div id="legende">
+  <div id="legende-trafic">
+    <div><i style="background:#1e8e3e"></i>Fluide</div>
+    <div><i style="background:#f9ab00"></i>Ralenti</div>
+    <div><i style="background:#e8453c"></i>Dense</div>
+    <div><i style="background:#8b1a10"></i>Bloqué</div>
+  </div>
+  <div id="legende-anticipation" hidden>
+    <div><i style="background:#1a73e8"></i>Va se dégager</div>
+    <div><i style="background:#c8ccd0"></i>Stable</div>
+    <div><i style="background:#e8453c"></i>Va se charger</div>
+  </div>
+  <div><span class="mini-alerte">!</span>Incident</div>
+  <div><span class="mini-feu"></span>Feu (couleur en direct)</div>
+  <div><span class="panneau-stop mini"></span>Stop</div>
+  <div><span class="mini-sens">▲</span>Sens unique</div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
