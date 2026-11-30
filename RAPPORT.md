@@ -23,6 +23,53 @@ Déroulement d'un trajet : le véhicule arrive à un carrefour. L'ANN fournit le
 L'agent choisit une route sortante autorisée. Le véhicule la parcourt minute par minute, à la vitesse imposée par le
 trafic du moment, puis attend au feu ou au stop. On recommence jusqu'à la destination.
 
+### 1.1 Architecture du code
+
+```
+projet/
+├── config.py                   tous les réglages (réseau, feux, risque, ANN, agents, graines)
+├── lancer_carte.py             démarre l'application carte
+├── simulateur/
+│   ├── reseau.py               grille 7×7, 144 tronçons, BPR, feux, stops, virages, Dijkstra
+│   ├── demande.py              trafic minute par minute, pointes, incidents, remontée de file
+│   ├── env.py                  TrafficEnv (type Gym) : reset, step, état, récompense, masque
+│   └── historique.py           export de 21 jours en CSV pour l'ANN
+├── prediction/ann.py           MLP : temps de chaque tronçon à t+5 min
+├── agents/
+│   ├── dqn.py                  DQN, D3QN, D3QN résiduel (avec ANN)
+│   ├── baselines.py            références : Dijkstra (4 variantes) et oracle
+│   └── commun.py               exécution d'un trajet, interface commune
+├── experiences/                vérification, diagnostic, entraînement, comparaison
+├── app/                        serveur Flask + carte Leaflet
+├── data/                       historique CSV (régénérable, non versionné)
+└── resultats/                  modèles, tableaux, figures, archives des versions
+```
+
+### 1.2 Enchaînement
+
+```
+config.py ─► simulateur ─► historique CSV ─► entraînement ANN ─► ann.pt
+                 │                                                 │
+                 └──────────► TrafficEnv ◄─── prédictions t+5 ─────┘
+                                  │
+                                  ▼
+                    entraînement des agents RL ─► modèles .pt
+                                  │
+                                  ▼
+                comparaison (jours 500 à 519) ─► tableaux, tests, figures
+                                  │
+                                  ▼
+                    serveur Flask ─► carte Leaflet
+```
+
+À chaque carrefour :
+
+```
+trafic actuel ─► ANN ─► temps prédits t+5 ─┬─► état s (48 variables)
+                                           └─► Dijkstra ─► a priori (D3QN résiduel)
+état s ─► réseau Q ─► 4 Q-valeurs ─► masque (sens, demi-tour) ─► meilleure direction
+```
+
 ---
 
 ## 2. Simulateur
